@@ -1,29 +1,30 @@
-// include/sstable.h
+// include/sstable.h（简化版，无 Reader）
 #ifndef NANO_KV_SSTABLE_H
 #define NANO_KV_SSTABLE_H
 
-#include "../util/status.h"
 #include "../util/slice.h"
+#include "../util/status.h"
 #include <string>
-#include <map>
 #include <vector>
 
 namespace NanoKV {
 
 class SSTable {
 public:
-    // 构建 SSTable 文件
-    static Status Create(const std::string& filename, 
-                         const std::vector<std::pair<std::string, std::string>>& entries);
+    // 创建 SSTable（自动包含 Bloom Filter）
+    static Status Create(
+        const std::string& filename,
+        const std::vector<std::pair<std::string, std::string>>& entries);
 
-    // 从 SSTable 查找 key
-    static Status Read(const std::string& filename, const Slice& key, std::string* value, bool* found);
-
-private:
-    SSTable() = delete;
+    // 读取 key（可选启用 Bloom Filter 快速跳过）
+    static Status Read(
+        const std::string& filename,
+        const Slice& key,
+        std::string* value,
+        bool* found,
+        bool use_bloom = true); // ← 新增参数，默认启用 BF
 };
 
 } // namespace NanoKV
 
-
-#endif // NANO_KV_SSTABLE_H
+#endif
