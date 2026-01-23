@@ -29,6 +29,9 @@ public:
     static Status IOError(const std::string& msg = "") {
         return Status(StatusCode::kIOError, msg);
     }
+    static Status Corruption(const std::string& msg = "") {
+        return Status(StatusCode::kCorruption, msg);
+    }
 
     // 检查状态
     bool ok() const { return code_ == StatusCode::kOk; }
