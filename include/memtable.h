@@ -19,12 +19,18 @@ public:
     }
 
     void Delete(const Slice& key) {
-        table_.erase(key.ToString());
+        table_[key.ToString()] = ""; // 或者用特殊标记如 "__TOMBSTONE__"
     }
 
     bool Get(const Slice& key, std::string* value) {
         auto it = table_.find(key.ToString());
         if (it == table_.end()) return false;
+        
+        // 如果 value 是空（tombstone），视为不存在
+        if (it->second.empty()) {
+            return false; // ← 关键！
+        }
+        
         *value = it->second;
         return true;
     }

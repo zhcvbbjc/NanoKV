@@ -7,7 +7,7 @@
 
 namespace NanoKV {
 
-static const uint64_t kMagicNumber = 0x4e414e4b560001ULL; // "NANOKV\0\1"
+static const uint64_t kMagicNumber = 0x4E414E4F4B560001ULL; // "NANOKV\0\1"
 
 Status SSTable::Create(
     const std::string& filename,
@@ -141,8 +141,12 @@ Status SSTable::Read(
         if (fread(val_buf, 1, vsize, file) != vsize) break;
 
         if (Slice(key_buf, ksize) == key) {
-            *value = std::string(val_buf, vsize);
-            *found = true;
+            if (vsize == 0) {
+                *found = false; // ← tombstone
+            } else {
+                *value = std::string(val_buf, vsize);
+                *found = true;
+            }
             break;
         }
     }
